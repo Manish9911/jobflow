@@ -66,6 +66,7 @@ def main():
     content = {
         "name": m["name"],
         "contact": m["contact"],
+        "location": m.get("location"),
         "title": args.title,
         "summary": summary,
         "skills": group_skills(m["skills"]),

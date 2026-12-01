@@ -36,7 +36,7 @@ master = parse_master()
 # master corpora
 corpus_lines = []
 from docx import Document as _Doc  # noqa: E402
-_mdoc = _Doc(r"C:\Users\badug\Downloads\Manish_Badugu_AWS_SDE_II_Original_Format.docx")
+_mdoc = _Doc(r"C:\Users\badug\Downloads\Manish_Badugu_Resume.docx")
 corpus_lines = [p.text for p in _mdoc.paragraphs]
 CORPUS = re.sub(r"\s+", " ", " ".join(corpus_lines)).lower()
 YEARS = set(re.findall(r"20\d\d", " ".join(corpus_lines)))
