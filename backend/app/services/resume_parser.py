@@ -11,7 +11,17 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-PHONE_RE = re.compile(r"(?:\+\d{1,2}[\s\-]?)?(?:\(\d{3}\)|\d{3})[\s\-]?\d{3}[\s\-]?\d{4}")
+# International-tolerant: optional +CC, then digit groups separated by
+# spaces/dashes/dots/parens (e.g. "+91 98765 43210", "+49 30 12345678",
+# "(555) 123-4567"). A digit-count check in _find_phone rejects years/zips.
+PHONE_RE = re.compile(r"(?:\+\d{1,3}[\s.\-]?)?\(?\d{2,5}\)?(?:[\s.\-]?\d{2,5}){1,4}")
+
+
+def _find_phone(text: str) -> str | None:
+    for m in PHONE_RE.finditer(text):
+        if 10 <= sum(ch.isdigit() for ch in m.group(0)) <= 15:
+            return m.group(0).strip()
+    return None
 
 _M = r"(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)"
 DATE_RANGE_RE = re.compile(
@@ -45,12 +55,14 @@ def parse_resume(path: str | Path) -> dict:
     if not p.exists():
         raise ParserError(f"File not found: {p}")
     suffix = p.suffix.lower()
-    if suffix == ".docx":
-        text = _extract_docx(p)
-    elif suffix == ".pdf":
-        text = _extract_pdf(p)
-    else:
+    if suffix not in (".docx", ".pdf"):
         raise ParserError(f"Unsupported type: {suffix}")
+    try:
+        text = _extract_docx(p) if suffix == ".docx" else _extract_pdf(p)
+    except ParserError:
+        raise
+    except Exception as exc:  # corrupt/renamed file, bad zip, broken PDF, ...
+        raise ParserError(f"File is not a readable {suffix[1:].upper()} ({type(exc).__name__})") from exc
     lines = [ln.strip() for ln in text.splitlines()]
     if not any(lines):
         raise ParserError("No text extracted from file")
@@ -100,9 +112,7 @@ def _structure(lines: list[str]) -> dict:
             if m:
                 result["email"] = m.group(0)
         if result["phone"] is None:
-            m = PHONE_RE.search(ln)
-            if m:
-                result["phone"] = m.group(0)
+            result["phone"] = _find_phone(ln)
 
     section = None
     summary_parts: list[str] = []

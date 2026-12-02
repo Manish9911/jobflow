@@ -1,6 +1,19 @@
 import os
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def data_root() -> Path:
+    """Runtime data dir (db files, resumes, exports, screenshots, agent status).
+
+    Defaults to ``<repo>/data``; ``JOBFLOW_DATA_DIR`` overrides it so tests
+    never write into the user's real data folder.
+    """
+    return Path(os.getenv("JOBFLOW_DATA_DIR") or PROJECT_ROOT / "data")
 
 
 class Settings(BaseSettings):
@@ -8,7 +21,8 @@ class Settings(BaseSettings):
     # the app keeps defaulting to the project .env.
     model_config = SettingsConfigDict(env_file=os.getenv("JOBFLOW_ENV_FILE", ".env"), extra="ignore")
 
-    database_url: str = "sqlite:///./data/jobflow.db"
+    # Empty -> sqlite file inside data_root() (follows JOBFLOW_DATA_DIR).
+    database_url: str = ""
     host: str = "127.0.0.1"
     port: int = 8000
     # --- LLM (swappable provider, Phase 3+) ---

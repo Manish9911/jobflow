@@ -80,3 +80,12 @@ def test_unsupported_type_rejected(client, tmp_path):
 def test_404_for_other_profile_resume(client):
     r = client.get("/api/resumes/999")
     assert r.status_code == 404
+
+
+def test_corrupt_docx_rejected_422_and_not_stored(client, tmp_path):
+    p = tmp_path / "broken.docx"
+    p.write_bytes(b"renamed text file, not a zip")
+    with p.open("rb") as f:
+        r = client.post("/api/resumes", files={"file": ("broken.docx", f, MIME)})
+    assert r.status_code == 422
+    assert client.get("/api/resumes").json() == []
