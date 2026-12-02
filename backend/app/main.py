@@ -19,7 +19,7 @@ from .api import (
     tailor,
     work_history,
 )
-from .config import Settings
+from .config import Settings, data_root
 from .db import models  # noqa: F401  (register models on Base)
 from .db.base import Base, ensure_columns, make_engine, make_session
 
@@ -28,10 +28,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def create_app(database_url: str | None = None) -> FastAPI:
     settings = Settings()
-    db_url = database_url or settings.database_url
-
-    data_dir = ROOT / "data"
+    data_dir = data_root()
     data_dir.mkdir(parents=True, exist_ok=True)
+    db_url = database_url or settings.database_url or f"sqlite:///{(data_dir / 'jobflow.db').as_posix()}"
 
     engine = make_engine(db_url)
     Base.metadata.create_all(engine)

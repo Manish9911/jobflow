@@ -91,3 +91,34 @@ def test_unsupported_extension(tmp_path):
 def test_missing_file(tmp_path):
     with pytest.raises(ParserError):
         parse_resume(tmp_path / "nope.docx")
+
+
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        ("+91 98765 43210 | jane@example.com", "+91 98765 43210"),
+        ("+49 30 12345678", "+49 30 12345678"),
+        ("+44 20 7946 0958", "+44 20 7946 0958"),
+        ("(555) 123-4567", "(555) 123-4567"),
+        ("+1-555-123-4567", "+1-555-123-4567"),
+    ],
+)
+def test_international_phone_formats(line, expected):
+    from backend.app.services.resume_parser import _find_phone
+
+    assert _find_phone(line) == expected
+
+
+@pytest.mark.parametrize("line", ["2019 - 2023 | 12345", "Jan 2020 - Present", "B.Tech 2015 - 2019"])
+def test_phone_ignores_dates_and_zips(line):
+    from backend.app.services.resume_parser import _find_phone
+
+    assert _find_phone(line) is None
+
+
+@pytest.mark.parametrize("name", ["broken.docx", "broken.pdf"])
+def test_corrupt_file_raises_parser_error(tmp_path, name):
+    p = tmp_path / name
+    p.write_bytes(b"not really a document")
+    with pytest.raises(ParserError):
+        parse_resume(p)

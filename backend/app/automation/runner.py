@@ -33,13 +33,14 @@ from pathlib import Path
 
 from playwright.sync_api import TimeoutError as PWTimeout
 
+from ..config import data_root
 from ..db.models import ActionLog, Application, Job, Profile, Resume
 from .adapters import detect_adapter
 from .base import ApplicationContext, CaptchaDetected, check_captcha
 
 
 def screenshots_dir() -> Path:
-    d = Path("data") / "screenshots"
+    d = data_root() / "screenshots"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -477,7 +478,7 @@ def _ensure_resume_file(db, resume, job=None) -> None:
     from ..services.export import export_docx, humanized_filename
 
     structure = json.loads(resume.content_json)
-    out_dir = Path("data") / "resumes"
+    out_dir = data_root() / "resumes"
     filename = humanized_filename(
         structure.get("name"),
         getattr(job, "company", None),
