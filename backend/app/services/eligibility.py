@@ -43,7 +43,15 @@ _REJECT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         r"|\b(?:we|we're|the company) (?:do not|don't) (?:sponsor|provide (?:visa |work )?sponsorship)\b"
         r"|\bwill not sponsor\b"
         r"|\bwe (?:are |can )?(?:not|cannot|can't) (?:be able to )?sponsor\b"
-        r"|\bunable to (?:be |be able to )?sponsor\b",
+        r"|\bunable to (?:be |be able to )?sponsor\b"
+        # "the role cannot offer visa transfer/sponsorship" / "this position
+        # does not provide work authorization sponsorship" (live miss
+        # 2026-12-04: Cognizant SmartRecruiters posting passed the gate).
+        r"|\b(?:the |this |our )?(?:role|position|job|company) (?:can not|cannot|can't|does not|doesn't|will not) (?:be able to )?(?:offer|provide|assist with) (?:visa |work[ -]authorization |transfer\s*/\s*)?sponsorship\b"
+        # "legally authorized to work in the US without sponsorship" — the
+        # no-future-sponsorship boilerplate without the "now or in the
+        # future" wording (also live miss 2026-12-04: Cognizant).
+        r"|\bauthorized to work in the (?:us|u\.s\.|united states) without (?:now or in the future (?:requiring|needing) )?(?:us )?(?:work\s+)?(?:visa )?sponsorship\b",
         re.I,
     )),
     ("work_auth_future", re.compile(

@@ -70,6 +70,14 @@ _KNOWN_ATS_DOMAINS = {
     "oraclecloud.com",  # Oracle Cloud HCM (Taleo cloud) tenants
     "gem.com",  # jobs.gem.com — Workday-based recruiting portal
     "greenhouse", "lever",  # bare tokens for board subdomains we missed above
+    # Live false positives 2026-12-04: ClearCompany (Sienna Systems) and FICOH
+    # (Tokio Marine) are real third-party ATSes, not scams. 2026-12-04 live
+    # incident: several real postings parked as flagged_fraud_review because
+    # their ATS host was unknown.
+    "clearcompany.com",
+    "ficoh.com",
+    "ultipro.com",
+    "avature.com",
 }
 
 # Generic labels dropped when extracting a company's brand from a hostname.
@@ -89,6 +97,10 @@ _BRAND_OK_SUFFIXES = {
     "holdings", "corp", "corporation", "inc", "tech", "technologies",
     "solutions", "services", "digital", "global", "enterprise", "systems",
     "insurance", "banking", "capital", "interactive",
+    # 2026-12-04: "<brand>jobs.com" is a very common legitimate career-site
+    # pattern (e.g. schwabjobs.com for Charles Schwab). Without it the fraud
+    # screen parked real Schwab postings as flagged_fraud_review.
+    "jobs",
 }
 
 

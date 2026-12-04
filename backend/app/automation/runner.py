@@ -738,9 +738,20 @@ def run_application(db, job_id: int, resume_id: int | None = None,
                 form_ready = True
                 if adapter is None and not clearance_hit and not payment_hit:
                     status = "manual_required"
+                    # No adapter -> no fields were filled, so there is nothing
+                    # to submit. Mark the form not-ready so the auto-submit
+                    # step is skipped entirely (fix 2026-12-04: SmartRecruiters
+                    # / Apex / TranspareRx had no adapter, so _auto_submit ran
+                    # on the empty page and produced false "submit button not
+                    # found" / empty-form "submit clicked" results).
+                    form_ready = False
                     log("adapter_none", None,
-                        f"no adapter for {job.apply_url[:120]} — apply manually")
+                        f"no adapter for {job.apply_url[:120]} — parked as "
+                        "manual_required, nothing filled, nothing submitted")
                     notes["adapter"] = None
+                    notes["submit"] = ("no adapter for this board — apply "
+                                       "manually; no fields filled, no "
+                                       "submission attempted")
                 elif adapter is not None:
                     notes["adapter"] = adapter.name
                     log("adapter_matched", adapter.name, job.apply_url[:120])
